@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Zura Sablon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HALAMAN LOGIN -->
+    <section id="view-login" class="view active">
+      <div class="brand-banner">
+        <div class="brand-badge">ZURA SABLON</div>
+        <h1>Absensi Karyawan</h1>
+        <p>Masuk menggunakan ID Karyawan & PIN</p>
+      </div>
+
+      <div class="card">
+        <label for="login-id">ID Karyawan</label>
+        <input id="login-id" type="text" placeholder="Contoh: KRY-001" autocomplete="username" />
+
+        <label for="login-pin">PIN</label>
+        <input id="login-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN (4-6 digit)" />
+
+        <button type="button" id="btn-login" class="btn btn-primary">Masuk ke Aplikasi</button>
+        <p id="login-pesan" class="helper-text"></p>
+      </div>
+    </section>
+
+    <!-- HALAMAN UTAMA SETELAH LOGIN -->
+    <section id="view-main" class="view">
+      <header class="top-bar">
+        <div>
+          <span class="top-brand">ABSENSI ZURA SABLON</span>
+          <div id="live-clock" class="live-clock">Kamis, 17 Desember 2026 • 00:00:00 WIB</div>
+        </div>
+      </header>
+
+      <!-- MENU 1: HOME -->
+      <div id="tab-home" class="tab-panel active">
+        <!-- Status GPS <= 15m -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2>Lokasi Area Kerja</h2>
+            <span id="gps-badge" class="badge badge-neutral">Mengecek...</span>
+          </div>
+          <p id="gps-detail" class="muted-text">Batas jarak maksimal: 15 meter dari titik Zura Sablon.</p>
+          <button type="button" id="btn-cek-gps" class="btn btn-outline">Perbarui Lokasi GPS</button>
+        </div>
+
+        <!-- Kamera & Face ID -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2>Verifikasi Face ID</h2>
+            <span id="face-badge" class="badge badge-warning">Belum Terverifikasi</span>
+          </div>
+          <p class="muted-text">Pastikan wajah terlihat jelas, pencahayaan cukup, dan tidak menggunakan foto/layar lain.</p>
+
+          <div class="camera-box">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <canvas id="camera-canvas" class="hidden"></canvas>
+            <div id="camera-placeholder" class="camera-placeholder">
+              Kamera belum aktif. Tekan tombol di bawah untuk Face ID.
+            </div>
+          </div>
+
+          <div class="row-2">
+            <button type="button" id="btn-buka-kamera" class="btn btn-secondary">Buka Kamera</button>
+            <button type="button" id="btn-verifikasi-face" class="btn btn-teal">Scan Face ID</button>
+          </div>
+          <button type="button" id="btn-daftar-face" class="btn btn-soft">Daftar Wajah (Diawasi Admin)</button>
+        </div>
+
+        <!-- Tombol Absensi -->
+        <div class="card">
+          <h2>Catat Absensi</h2>
+          <p class="muted-text">Masuk: 07:30–08:15 • Pulang: 16:30–17:00 • Lembur: mulai ~19:00+ (pulang bebas)</p>
+
+          <label for="absen-keterangan">Keterangan (Opsional)</label>
+          <input id="absen-keterangan" type="text" placeholder="Contoh: Lembur cetak orderan" />
+
+          <button type="button" data-jenis="masuk" class="btn btn-success btn-absen">
+            Absen Masuk (07:30 - 08:15 WIB)
+          </button>
+          <button type="button" data-jenis="pulang" class="btn btn-primary btn-absen">
+            Absen Pulang (16:30 - 17:00 WIB)
+          </button>
+
+          <div class="row-2">
+            <button type="button" data-jenis="lembur_mulai" class="btn btn-amber btn-absen">
+              Mulai Lembur (~19:00+)
+            </button>
+            <button type="button" data-jenis="lembur_selesai" class="btn btn-purple btn-absen">
+              Selesai Lembur (Bebas)
+            </button>
+          </div>
+
+          <p id="absen-pesan" class="status-feedback"></p>
+        </div>
+      </div>
+
+      <!-- MENU 2: REKAPAN ABSEN -->
+      <div id="tab-rekapan" class="tab-panel">
+        <div class="card">
+          <div class="card-title-row">
+            <h2>Rekapan Absen Saya</h2>
+            <button type="button" id="btn-refresh-rekapan" class="btn-mini">Muat Ulang</button>
+          </div>
+          <p class="muted-text">Menampilkan riwayat kehadiran, status masuk/pulang, dan durasi lembur Anda.</p>
+
+          <div id="rekapan-list" class="rekapan-list">
+            <div class="empty-state">Belum ada data rekapan yang dimuat.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU 3: PROFIL KARYAWAN -->
+      <div id="tab-profil" class="tab-panel">
+        <div class="card">
+          <h2>Profil Karyawan</h2>
+          <div class="profile-item">
+            <span>Nama Lengkap</span>
+            <strong id="profil-nama">-</strong>
+          </div>
+          <div class="profile-item">
+            <span>ID Karyawan</span>
+            <strong id="profil-id">-</strong>
+          </div>
+          <div class="profile-item">
+            <span>Jabatan / Divisi</span>
+            <strong id="profil-jabatan">-</strong>
+          </div>
+          <div class="profile-item">
+            <span>Status Akun</span>
+            <strong id="profil-status">-</strong>
+          </div>
+          <div class="profile-item">
+            <span>Status Face ID</span>
+            <strong id="profil-face">Belum Terdaftar</strong>
+          </div>
+
+          <button type="button" id="btn-logout" class="btn btn-danger">Keluar (Logout)</button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI BAWAH -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" data-tab="tab-home">
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="tab-rekapan">
+          <span>Rekapan Absen</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="tab-profil">
+          <span>Profil Karyawan</span>
+        </button>
+      </nav>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
